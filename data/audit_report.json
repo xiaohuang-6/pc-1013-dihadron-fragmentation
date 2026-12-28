@@ -1,0 +1,170 @@
+{
+  "checked_by_calculation": [
+    {
+      "assessment": "FLAGGED: prose omits M_h factor (dimension mismatch); Eq. (17)/(e:D1zMh) itself includes M_h and is exact.",
+      "claim_audited": "Printed Jacobian J = z^3 (1 - zeta^2) / 8 for (z1,z2,P1p,P2p) -> (z,zeta,kT,Mh,phi_RT)",
+      "discrepancy_flagged": true,
+      "location": "Prose preceding Eq. (17) / (e:D1zMh), p. 4",
+      "printed_reference": "1.0 (dimensionless Jacobian omitted M_h factor)",
+      "recomputed_quantity": "J_exact / J_printed at M_h = 0.77 GeV",
+      "recomputed_value": "0.770000000000",
+      "source": "arXiv:2305.11995v2 (PRL 132, 011902, 2024)"
+    },
+    {
+      "assessment": "FLAGGED: typo alpha_s^2 instead of alpha_em^2 (228x overshoot at M_Z). Real term Eq. (18) also writes ((1-z^2)/4)^{-eps} rather than (x1+x2-1)^{-eps} (3-body phase space).",
+      "claim_audited": "Printed sigma_0 = 4 pi alpha_s^2 / (3 Q^2) for e+e- -> gamma* -> q qbar",
+      "discrepancy_flagged": true,
+      "location": "Definition after Eq. (15) (p. 5) and real term Eq. (18) (p. 6)",
+      "printed_reference": "1.0 (expected alpha_em^2, not alpha_s^2)",
+      "recomputed_quantity": "(alpha_s(M_Z) / alpha_em(M_Z))^2",
+      "recomputed_value": "227.9526236",
+      "source": "arXiv:hep-ph/0310196 (de Florian & Vanni, 2003)"
+    },
+    {
+      "assessment": "CONSISTENT within table rounding (sum 86.33 vs 86.4, Z(46)=3.4425 matches printed 3.44; note subtracting 3 fit params {N,a,b} would raise Z to 3.7272 at dof=43).",
+      "claim_audited": "Table I weighted sum and Gaussian Z-score from chi^2 = 86.4 with N_pts = 46",
+      "discrepancy_flagged": false,
+      "location": "Table I & p. 3 text (chi^2/N_pts = 86.4/46 = 1.88, Z = 3.44)",
+      "printed_reference": "chi^2=86.4, Z=3.44",
+      "recomputed_quantity": "sum(N_i * r_i), Z(dof=46), Z(dof=43)",
+      "recomputed_value": "sum=86.3300, Z(46)=3.4425, Z(43)=3.7272",
+      "source": "arXiv:2507.17444v2 (Kang, Metz, Pitonyak, Zhang, Feb 2026)"
+    },
+    {
+      "assessment": "FLAGGED: dropping w^2 inside D^q ~ N Q^2 replaces exact N=5 plateau evolution by N=3, shifting chi*Q -> 0 quark normalization by +17.79% and inflating the radiatively generated gluon plateau by 2.05x at mu=Q/2=45.6 GeV (visually confirmed against Fig. 2; also note Fig. 2 caption refers to an inset that is not rendered).",
+      "claim_audited": "Approximation setting w -> 1 inside D^q(z_chi, w^2 Q^2; mu) during LL evolution from m_b=4.18 to Q/2=45.6 GeV",
+      "discrepancy_flagged": true,
+      "location": "Eq. (4) / (e:EECDiFF_evo), LL fit prescription (p. 3), and Fig. 2 (p. 4)",
+      "printed_reference": "0.0 / 1.0x (exact evolution retains w^2 inside Q^2)",
+      "recomputed_quantity": "Quark frac. overshoot and gluon ratio (w=1, N=3) / (exact, N=5) at chi*Q -> 0",
+      "recomputed_value": "quark=+0.177873, gluon_ratio=2.0505x",
+      "source": "arXiv:2507.17444v2 (Kang, Metz, Pitonyak, Zhang, Feb 2026)"
+    },
+    {
+      "assessment": "MATCHES exact SymPy integral 3 C_F = 4 (Theorem 3).",
+      "claim_audited": "D^q(z_chi, Q^2) = (alpha_s / 4pi) * (3 C_F / z_chi) at large R_T",
+      "discrepancy_flagged": false,
+      "location": "Eq. (6) (main text p. 2)",
+      "printed_reference": "4.000000000",
+      "recomputed_quantity": "2 * int_0^1 dw w(1-w) [Phat_qg(w) + Phat_gq(w)]",
+      "recomputed_value": "4.000000000",
+      "source": "arXiv:2507.17444v2 (Kang, Metz, Pitonyak, Zhang, Feb 2026)"
+    },
+    {
+      "assessment": "MATCHES exact N=3 identity (note: 1 - 0.246 = 0.754 and 1 - 0.176 = 0.824 arithmetic also exact).",
+      "claim_audited": "Sum of N=3 quark anomalous dimensions equals 3 C_F = 4",
+      "discrepancy_flagged": false,
+      "location": "Sec. II, Eq. (16): gamma_qq^(3) + gamma_gq^(3) = 3 C_F (a_s = alpha_s/(4pi))",
+      "printed_reference": "4.0 (3 C_F)",
+      "recomputed_quantity": "-(gamma_qq^(0)(3) + gamma_gq^(0)(3)) in alpha_s/(4pi) convention",
+      "recomputed_value": "4.00000000000",
+      "source": "arXiv:2507.15820v1 (Guo, Yuan, Zhao, Jul 2025)"
+    },
+    {
+      "assessment": "MATCHES exact double-Mellin algebra (Theorem 2); note A(n+m) index convention shifts by 1 relative to single-hadron gamma(N).",
+      "claim_audited": "A_j^i(n+m) = int_0^1 du P_{ji}(u) u^{n+m-2} equals single-hadron moment at N_1h = n + m - 1",
+      "discrepancy_flagged": false,
+      "location": "Eqs. (24)-(28), p. 6",
+      "printed_reference": "3 (note notation A(n+m) denotes single-hadron N = n+m-1)",
+      "recomputed_quantity": "Exponent at (n,m)=(2,2) plus 1",
+      "recomputed_value": "3",
+      "source": "arXiv:hep-ph/0703265 (Ceccopieri, Radici, Bacchetta, 2007)"
+    },
+    {
+      "assessment": "CONSISTENT with continuum m_S/g modulo finite-volume OBC momentum shift sqrt(m_S^2 + (pi/L)^2) - m_S (Theorem 5).",
+      "claim_audited": "Massless Schwinger vector mass m_S/g = 0.56418958... vs C++17 N=8..16 DKPZ-shifted continuum extrapolation",
+      "discrepancy_flagged": false,
+      "location": "Sec. II, Eqs. (2)-(3), m_S = g/sqrt(pi), <psi_bar psi>_0 = -e^{gamma_E} m_S / (2 pi)",
+      "printed_reference": "m_S/g = 0.5641895835, cond_0/g = -0.1599288349",
+      "recomputed_quantity": "Relative error |M1_extrap - m_S| / m_S (L=12/g, OBC)",
+      "recomputed_value": "0.055615",
+      "source": "arXiv:2406.01891v2 (Grieninger & Zahed, Dec 2024)"
+    },
+    {
+      "assessment": "FLAGGED (acknowledged by author): Eq. (21) displays legacy z/4 prefactor (different from number-density factor by 2 pi^3 = 62.01 at z1=z2=0.25); Eq. (23) evolution absorbs alpha_s/(2pi) consistently into P(y, alpha_s) matching Eq. (eq-DGLAP).",
+      "claim_audited": "Legacy 1/(4z) vs PCMS 1/(64 pi^3 z1 z2) prefactor ratio at z1=z2=0.25; P(y, alpha_s) convention check",
+      "discrepancy_flagged": true,
+      "location": "Dihadron FFs section, Eqs. (20)-(23)",
+      "printed_reference": "1.0 (paper explicitly notes factor must be modified for number sum rule)",
+      "recomputed_quantity": "Prefactor ratio (1/(4z)) / (1/(64 pi^3 z1 z2)) at z1=z2=0.25",
+      "recomputed_value": "62.01255336",
+      "source": "arXiv:2610.25607v1 (Hongxi Xing, Oct 2026 \u2014 Card Source 3)"
+    }
+  ],
+  "checked_by_calculation_count": 9,
+  "discrepancy_flagged_count": 4,
+  "manual_reading_only": [
+    {
+      "scope": "Zuoz lectures on hadronization; reviews 1/Q power corrections, string/cluster models, angular ordering; establishes problem open since 1994.",
+      "source": "arXiv:hep-ph/9411384v2 (Webber, 1994 \u2014 Card Source 1)"
+    },
+    {
+      "scope": "Precision QCD, hadronic structure, and heavy-ion review; emphasizes precision FFs and nonperturbative hadronization modeling challenges.",
+      "source": "arXiv:2209.14872v2 (Snowmass 2021 EF05/06/07, 2022 \u2014 Card Source 2)"
+    },
+    {
+      "scope": "Elsevier review; explicitly states OPE does not apply to FFs (unlike PDF Mellin moments on the lattice) and surveys NNLO collinear FFs and DiFFs.",
+      "source": "arXiv:2610.28207v1 (Borsa & Stratmann, Oct 2026 \u2014 Card Source 4)"
+    },
+    {
+      "scope": "35.8 MB PDF text extracted; documents EIC/RHIC/STAR transversity and hadronization priorities (Sidebar 3.3, Fig. 3.4-3.5).",
+      "source": "NSAC 2023 Long Range Plan (2023 \u2014 Card Source 5)"
+    },
+    {
+      "scope": "Origin of dihadron interference fragmentation as a chiral-odd transversity analyzer.",
+      "source": "arXiv:hep-ph/9305309 (Collins, Heppelmann, Ladinsky, 1993)"
+    },
+    {
+      "scope": "Foundational BBJR operator decomposition using legacy 1/(4z) prefactor.",
+      "source": "arXiv:hep-ph/9907475 (Bianconi, Boffi, Jakob, Radici, 1999)"
+    },
+    {
+      "scope": "Partial-wave expansion of two-hadron FFs in pair-CM angle cos(theta).",
+      "source": "arXiv:hep-ph/0212300 (Bacchetta & Radici, 2002)"
+    },
+    {
+      "scope": "Subleading-twist two-hadron semi-inclusive production.",
+      "source": "arXiv:hep-ph/0311173v2 (Bacchetta & Radici, 2003)"
+    },
+    {
+      "scope": "Early quark DiFF evolution and number-density discussion.",
+      "source": "arXiv:hep-ph/0402245 (Majumder & Wang, 2004, PRD 70)"
+    },
+    {
+      "scope": "Quark and gluon DiFF evolution equations in e+e- annihilation.",
+      "source": "arXiv:hep-ph/0411174v2 (Majumder & Wang, 2004, PRD 72)"
+    },
+    {
+      "scope": "e+e- -> hhX inclusive di-hadron cross sections at sqrt(s) = 10.58 GeV.",
+      "source": "arXiv:1706.08348v2 (Belle Collaboration, Seidl et al., 2017)"
+    },
+    {
+      "scope": "Collinear parton dynamics beyond DGLAP (1->2 and 1->3 splitting functions / track functions).",
+      "source": "arXiv:2210.10061v1 (Chen, Jaarsma, Li, Moult, Waalewijn, Zhu, 2022)"
+    },
+    {
+      "scope": "First simultaneous global QCD analysis of transversity and pi+pi- DiFFs with lattice tensor-charge constraints.",
+      "source": "arXiv:2306.12998v3 (Cocuzza et al., JAMDiFF PRL, Feb 2024)"
+    },
+    {
+      "scope": "Detailed companion global analysis of dihadron observables in e+e-, SIDIS, and pp.",
+      "source": "arXiv:2308.14857v2 (Cocuzza et al., JAMDiFF PRD, Feb 2024)"
+    },
+    {
+      "scope": "Higher-order QCD corrections to dihadron angular correlations in e+e- collisions.",
+      "source": "arXiv:2506.11463v1 (Ju, Shu, Yang, Zhang, Zhu, Jun 2025)"
+    },
+    {
+      "scope": "Nonperturbative proof of collinear EEC factorization via transverse-momentum-sensitive DiFFs and refactorization contact terms.",
+      "source": "arXiv:2507.11495v3 (Lee & Stewart, Nov 2025)"
+    },
+    {
+      "scope": "Quantum simulation of real-time current correlators and DIS-inspired observables in the Schwinger model.",
+      "source": "arXiv:2512.18062v2 (Ikeda, Kang, Kharzeev, Qian, May 2026)"
+    }
+  ],
+  "manual_reading_only_count": 17,
+  "problem": "PC-1013",
+  "schema": "pc-audit/1",
+  "status": "PASS"
+}
