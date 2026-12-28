@@ -148,23 +148,6 @@ std::pair<std::vector<double>, std::vector<double>> gauss_legendre(int n) {
     return {x, w};
 }
 
-double eval_Iq_bench(double z1, double z2, const std::vector<double>& xn, const std::vector<double>& wn) {
-    double span = 1.0 - z1 - z2;
-    double s = 0.0;
-    for (size_t i = 0; i < xn.size(); ++i) {
-        double wv = z1 + 0.5 * (xn[i] + 1.0) * span;
-        double omw = 1.0 - wv;
-        double df1 = 1.5 * (1.0 - z1 / wv);
-        double dg1 = 1.8 * std::pow(1.0 - z1 / wv, 2);
-        double du2 = 1.5 * std::pow(1.0 - z2 / omw, 2);
-        double dg2 = 1.8 * std::pow(1.0 - z2 / omw, 2);
-        double pq1 = kCF * (2.0 / omw - 1.0 - wv) / (wv * omw);
-        double pq2 = kCF * (2.0 / wv - 2.0 + wv) / (wv * omw);
-        s += 0.5 * wn[i] * (pq1 * df1 * dg2 + pq2 * dg1 * du2);
-    }
-    return span * s;
-}
-
 // ---------- (4) Exact Kogut-Susskind massive Schwinger model (QED2) ----------
 struct SchwingerModel {
     int N;
@@ -542,15 +525,216 @@ int main() {
     std::cout << "EEC_MATCH c_q_4pi=" << (2.0 * eq_int) << " c_g_4pi_Nf5=" << (2.0 * eg_int) << "\n";
 
     // 3. T4 cross-check: e+e- -> pi+pi- X at LEP Q=91.1876 GeV, z1=z2=0.20, M12=3.0, 5.0 GeV
-    for (double M12 : {3.0, 5.0}) {
-        double thresh_f = 1.0 / (1.0 - 4.0 * kMpi * kMpi / (M12 * M12));
-        double a_m = alphas_msbar(M12, as_mz, 2);
-        double Iq = eval_Iq_bench(0.20, 0.20, xn, wn);
-        double t_run = evo_time_1loop(M12, 0.5 * kMZ, as_mz);
-        double gqq3 = G3[0][0];
-        double rg = std::exp(gqq3 * t_run);
-        double ds = (a_m / (2.0 * kPi * M12 * M12)) * thresh_f * Iq * rg;
-        std::cout << "PRED_LEP M12=" << M12 << " Iq=" << Iq << " dsig_u=" << ds << "\n";
+    //    Full x-space LO timelike DGLAP convolution on z*I_i(z(1+zeta)/2, z(1-zeta)/2)
+    //    with quark-gluon mixing and continuous Nf=3->4->5 threshold matching!
+    {
+        auto [sgl, wgl] = gauss_legendre(48);
+        for (size_t i = 0; i < sgl.size(); ++i) {
+            sgl[i] = 0.5 * (sgl[i] + 1.0);
+            wgl[i] *= 0.5;
+        }
+        auto eval_I_flav = [&](double z1, double z2, int kind) -> double {
+            if (z1 + z2 >= 1.0) return 0.0;
+            double span = 1.0 - z1 - z2;
+            double s = 0.0;
+            for (size_t i = 0; i < sgl.size(); ++i) {
+                double wv = z1 + span * sgl[i];
+                double omw = 1.0 - wv;
+                double f1 = 1.0 - z1 / wv;
+                double f2 = 1.0 - z2 / omw;
+                double df1 = 1.5 * f1, du1 = 1.5 * f1 * f1, dg1 = 1.8 * f1 * f1;
+                double df2 = 1.5 * f2, du2 = 1.5 * f2 * f2, dg2 = 1.8 * f2 * f2;
+                if (kind == 0) {
+                    double pq1 = kCF * (2.0 / omw - 1.0 - wv) / (wv * omw);
+                    double pq2 = kCF * (2.0 / wv - 2.0 + wv) / (wv * omw);
+                    s += wgl[i] * (pq1 * df1 * dg2 + pq2 * dg1 * du2);
+                } else if (kind == 1) {
+                    double pq1 = kCF * (2.0 / omw - 1.0 - wv) / (wv * omw);
+                    double pq2 = kCF * (2.0 / wv - 2.0 + wv) / (wv * omw);
+                    s += wgl[i] * (pq1 * du1 * dg2 + pq2 * dg1 * df2);
+                } else if (kind == 2) {
+                    double pq1 = kCF * (2.0 / omw - 1.0 - wv) / (wv * omw);
+                    double pq2 = kCF * (2.0 / wv - 2.0 + wv) / (wv * omw);
+                    s += wgl[i] * (pq1 * du1 * dg2 + pq2 * dg1 * du2);
+                } else {
+                    double pgg = 2.0 * kCA * (1.0 / omw + 1.0 / wv + wv * omw - 2.0) / (wv * omw);
+                    double pqq = kTR * (1.0 - 2.0 * wv + 2.0 * wv * wv) / (wv * omw);
+                    s += wgl[i] * (pgg * dg1 * dg2 + pqq * (2.0 * (df1 * df2 + du1 * du2) + 2.0 * du1 * du2));
+                }
+            }
+            return span * s;
+        };
+
+        const int Nc = 40;
+        const double zmin = 0.05;
+        std::vector<double> zn(Nc);
+        for (int k = 0; k < Nc; ++k) {
+            zn[k] = zmin + 0.5 * (1.0 - zmin) * (1.0 - std::cos(kPi * k / (Nc - 1)));
+        }
+        auto cheb_w = [&](double zv) {
+            std::vector<double> w(Nc, 0.0);
+            if (zv >= 1.0) return w;
+            for (int k = 0; k < Nc; ++k) {
+                if (std::abs(zv - zn[k]) < 1e-14) {
+                    w[k] = 1.0;
+                    return w;
+                }
+            }
+            double den = 0.0;
+            for (int k = 0; k < Nc; ++k) {
+                double wk = ((k % 2 == 0) ? 1.0 : -1.0) * ((k == 0 || k == Nc - 1) ? 0.5 : 1.0);
+                w[k] = wk / (zv - zn[k]);
+                den += w[k];
+            }
+            for (int k = 0; k < Nc; ++k) w[k] /= den;
+            return w;
+        };
+        auto cheb_eval = [&](const std::vector<double>& vals, double zv) {
+            auto w = cheb_w(zv);
+            double s = 0.0;
+            for (int k = 0; k < Nc; ++k) s += w[k] * vals[k];
+            return s;
+        };
+        struct DglapMat {
+            std::vector<double> qq, gq, qg, gg;
+        };
+        auto build_mat = [&](int nf) {
+            DglapMat M;
+            M.qq.assign(Nc * Nc, 0.0);
+            M.gq.assign(Nc * Nc, 0.0);
+            M.qg.assign(Nc * Nc, 0.0);
+            M.gg.assign(Nc * Nc, 0.0);
+            for (int i = 0; i < Nc - 1; ++i) {
+                double zi = zn[i];
+                double span = 1.0 - zi;
+                double ln1mz = std::log(span);
+                M.qq[i * Nc + i] += kCF * (2.0 * ln1mz + 1.5);
+                M.gg[i * Nc + i] += 2.0 * kCA * ln1mz + (11.0 * kCA - 2.0 * nf) / 6.0;
+                for (size_t q = 0; q < sgl.size(); ++q) {
+                    double u = zi + span * sgl[q];
+                    double om = span * (1.0 - sgl[q]);
+                    double w = span * wgl[q];
+                    auto cw = cheb_w(zi / u);
+                    double inv_u = 1.0 / u;
+                    double cp_qq = w * kCF * 2.0 / om;
+                    double cr_qq = -w * kCF * (1.0 + u);
+                    double c_gq = w * kCF * (2.0 / u - 2.0 + u);
+                    double c_qg = w * 2.0 * nf * kTR * (1.0 - 2.0 * u + 2.0 * u * u);
+                    double cp_gg = w * 2.0 * kCA / om;
+                    double cr_gg = w * 2.0 * kCA * (1.0 / u + u * (1.0 - u) - 2.0);
+                    M.qq[i * Nc + i] -= cp_qq;
+                    M.gg[i * Nc + i] -= cp_gg;
+                    for (int j = 0; j < Nc; ++j) {
+                        double cj = cw[j] * inv_u;
+                        M.qq[i * Nc + j] += (cp_qq + cr_qq) * cj;
+                        M.gq[i * Nc + j] += c_gq * cj;
+                        M.qg[i * Nc + j] += c_qg * cj;
+                        M.gg[i * Nc + j] += (cp_gg + cr_gg) * cj;
+                    }
+                }
+            }
+            return M;
+        };
+        auto evolve_seg = [&](std::vector<double>& a, std::vector<double>& b, std::vector<double>& c,
+                              const DglapMat& M, double t_seg, int n_steps) {
+            if (t_seg <= 0.0) return;
+            double dt = t_seg / n_steps;
+            auto mv = [&](const std::vector<double>& mat, const std::vector<double>& vec, std::vector<double>& out) {
+                for (int i = 0; i < Nc; ++i) {
+                    double s = 0.0;
+                    for (int j = 0; j < Nc; ++j) s += mat[i * Nc + j] * vec[j];
+                    out[i] = s;
+                }
+            };
+            std::vector<double> k1a(Nc), k1b(Nc), k1c(Nc), k2a(Nc), k2b(Nc), k2c(Nc);
+            std::vector<double> k3a(Nc), k3b(Nc), k3c(Nc), k4a(Nc), k4b(Nc), k4c(Nc);
+            std::vector<double> ta(Nc), tb(Nc), tc(Nc), tmp(Nc);
+            auto rhs = [&](const std::vector<double>& xa, const std::vector<double>& xb, const std::vector<double>& xc,
+                           std::vector<double>& ra, std::vector<double>& rb, std::vector<double>& rc) {
+                mv(M.qq, xa, ra);
+                mv(M.qq, xb, rb);
+                mv(M.gq, xc, tmp);
+                for (int i = 0; i < Nc; ++i) rb[i] += tmp[i];
+                mv(M.qg, xb, rc);
+                mv(M.gg, xc, tmp);
+                for (int i = 0; i < Nc; ++i) rc[i] += tmp[i];
+            };
+            for (int st = 0; st < n_steps; ++st) {
+                rhs(a, b, c, k1a, k1b, k1c);
+                for (int i = 0; i < Nc; ++i) {
+                    ta[i] = a[i] + 0.5 * dt * k1a[i];
+                    tb[i] = b[i] + 0.5 * dt * k1b[i];
+                    tc[i] = c[i] + 0.5 * dt * k1c[i];
+                }
+                rhs(ta, tb, tc, k2a, k2b, k2c);
+                for (int i = 0; i < Nc; ++i) {
+                    ta[i] = a[i] + 0.5 * dt * k2a[i];
+                    tb[i] = b[i] + 0.5 * dt * k2b[i];
+                    tc[i] = c[i] + 0.5 * dt * k2c[i];
+                }
+                rhs(ta, tb, tc, k3a, k3b, k3c);
+                for (int i = 0; i < Nc; ++i) {
+                    ta[i] = a[i] + dt * k3a[i];
+                    tb[i] = b[i] + dt * k3b[i];
+                    tc[i] = c[i] + dt * k3c[i];
+                }
+                rhs(ta, tb, tc, k4a, k4b, k4c);
+                for (int i = 0; i < Nc; ++i) {
+                    a[i] += (dt / 6.0) * (k1a[i] + 2.0 * k2a[i] + 2.0 * k3a[i] + k4a[i]);
+                    b[i] += (dt / 6.0) * (k1b[i] + 2.0 * k2b[i] + 2.0 * k3b[i] + k4b[i]);
+                    c[i] += (dt / 6.0) * (k1c[i] + 2.0 * k2c[i] + 2.0 * k3c[i] + k4c[i]);
+                }
+            }
+        };
+        DglapMat M3 = build_mat(3), M4 = build_mat(4), M5 = build_mat(5);
+        std::vector<double> fu0(Nc), fd0(Nc), fs0(Nc), fg0(Nc);
+        for (int k = 0; k < Nc; ++k) {
+            double z = zn[k];
+            fu0[k] = z * eval_I_flav(0.5 * z, 0.5 * z, 0);
+            fd0[k] = z * eval_I_flav(0.5 * z, 0.5 * z, 1);
+            fs0[k] = z * eval_I_flav(0.5 * z, 0.5 * z, 2);
+            fg0[k] = z * eval_I_flav(0.5 * z, 0.5 * z, 3);
+        }
+        for (double M12 : {3.0, 5.0}) {
+            double thresh_f = 1.0 / (1.0 - 4.0 * kMpi * kMpi / (M12 * M12));
+            double a_m = alphas_msbar(M12, as_mz, 2);
+            double muF = 0.5 * kMZ;
+            std::vector<double> pts = {M12};
+            for (double th : {kMC, kMB}) {
+                if (M12 < th && th < muF) pts.push_back(th);
+            }
+            pts.push_back(muF);
+            int nf_cur = (0.5 * (pts[0] + pts[1]) >= kMB) ? 5 : ((0.5 * (pts[0] + pts[1]) >= kMC) ? 4 : 3);
+            std::vector<double> f_sig(Nc), f_ns(Nc), f_g = fg0;
+            for (int k = 0; k < Nc; ++k) {
+                f_sig[k] = (2.0 * fu0[k] + 2.0 * fd0[k] + 2.0 * fs0[k]) / (2.0 * nf_cur);
+                f_ns[k] = fu0[k] - f_sig[k];
+            }
+            for (size_t s = 0; s + 1 < pts.size(); ++s) {
+                double mid = 0.5 * (pts[s] + pts[s + 1]);
+                int nf_seg = (mid >= kMB) ? 5 : ((mid >= kMC) ? 4 : 3);
+                if (nf_seg != nf_cur) {
+                    double sc = static_cast<double>(nf_cur) / static_cast<double>(nf_seg);
+                    for (int k = 0; k < Nc; ++k) {
+                        double fu_now = f_ns[k] + f_sig[k];
+                        f_sig[k] *= sc;
+                        f_ns[k] = fu_now - f_sig[k];
+                    }
+                    nf_cur = nf_seg;
+                }
+                double t_seg = evo_time_1loop(pts[s], pts[s + 1], as_mz);
+                const DglapMat& M = (nf_seg == 5) ? M5 : ((nf_seg == 4) ? M4 : M3);
+                evolve_seg(f_ns, f_sig, f_g, M, t_seg, 24);
+            }
+            std::vector<double> fu_ev(Nc);
+            for (int k = 0; k < Nc; ++k) fu_ev[k] = f_ns[k] + f_sig[k];
+            double v0 = cheb_eval(fu0, 0.40);
+            double vf = cheb_eval(fu_ev, 0.40);
+            double Iq = v0 / 0.40;
+            double rg = vf / v0;
+            double ds = (a_m / (2.0 * kPi * M12 * M12)) * thresh_f * (vf / 0.40);
+            std::cout << "PRED_LEP M12=" << M12 << " Iq=" << Iq << " rg_full=" << rg << " dsig_u=" << ds << "\n";
+        }
     }
 
     // 4. T5 cross-check: Massive Schwinger model (QED2) spectrum at fixed L = N*a = 12/g

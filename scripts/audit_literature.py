@@ -61,7 +61,7 @@ def main() -> None:
         "recomputed_value": sigma_ratio.mid().str(10, radius=False),
         "printed_reference": "1.0 (expected alpha_em^2, not alpha_s^2)",
         "discrepancy_flagged": bool(flag_0310),
-        "assessment": "FLAGGED: typo alpha_s^2 instead of alpha_em^2 (228x overshoot at M_Z). Real term Eq. (18) also writes ((1-z^2)/4)^{-eps} rather than (x1+x2-1)^{-eps} (3-body phase space).",
+        "assessment": "FLAGGED: typo alpha_s^2 instead of alpha_em^2 (228x overshoot at M_Z). Real term Eq. (18) also prints ((1-z^2)/4)^{-eps} x1^{-2eps} x2^{-2eps} rather than the 3-body phase-space factor [(1-x1)(1-x2)(x1+x2-1)]^{-eps} (used in Eq. (20) and Appendix f_q/f_g).",
     })
 
     # 3. Kang, Metz, Pitonyak, Zhang (arXiv:2507.17444v2, Feb 2026) Table I:

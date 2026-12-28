@@ -11,7 +11,7 @@
       "source": "arXiv:2305.11995v2 (PRL 132, 011902, 2024)"
     },
     {
-      "assessment": "FLAGGED: typo alpha_s^2 instead of alpha_em^2 (228x overshoot at M_Z). Real term Eq. (18) also writes ((1-z^2)/4)^{-eps} rather than (x1+x2-1)^{-eps} (3-body phase space).",
+      "assessment": "FLAGGED: typo alpha_s^2 instead of alpha_em^2 (228x overshoot at M_Z). Real term Eq. (18) also prints ((1-z^2)/4)^{-eps} x1^{-2eps} x2^{-2eps} rather than the 3-body phase-space factor [(1-x1)(1-x2)(x1+x2-1)]^{-eps} (used in Eq. (20) and Appendix f_q/f_g).",
       "claim_audited": "Printed sigma_0 = 4 pi alpha_s^2 / (3 Q^2) for e+e- -> gamma* -> q qbar",
       "discrepancy_flagged": true,
       "location": "Definition after Eq. (15) (p. 5) and real term Eq. (18) (p. 6)",

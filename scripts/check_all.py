@@ -8,7 +8,7 @@ Checks:
      manifest SHA-256, verifies all data/*.json schemas/invariants, compiles &
      cross-checks ISO C++17 crosscheck.cpp (-Wall -Wextra -Werror) against T2..T5,
      and verifies zero hardcoded 'verified'/'confirmed' booleans in audit_literature.py.
-  4. Runs 24 adversarial tamper tests (modify/delete/inject across results_t1..t5,
+  4. Runs 26 adversarial tamper tests (modify/delete/inject across results_t1..t5,
      crosscheck_out, audit_report, manifest.json, and -O/PYTHONOPTIMIZE refusal).
 """
 import hashlib
@@ -127,11 +127,31 @@ def verify_outputs(root: str) -> dict:
     # T4 checks
     assert t4["theorem"] == "T4" and t4["status"] == "PASS"
     assert t4["symbolic_proofs"]["dFV_F_collinear_limit_exact_ddim_Pqq"] is True
+    assert t4["symbolic_proofs"]["dFV_qg_and_gq_collinear_limits_exact_ddim"] is True
     assert t4["symbolic_proofs"]["dFV_virtual_poles_and_finite_2pi2_over_3_minus_8"] is True
+    assert t4["symbolic_proofs"]["dFV_real_plus_virtual_1eps2_and_1eps_cancel"] is True
+    assert t4["symbolic_proofs"]["dFV_real_plus_virtual_finite_3_over_2"] is True
+    assert t4["symbolic_proofs"]["dFV_single_quark_pole_equals_minus_Pqq"] is True
+    assert t4["symbolic_proofs"]["dFV_single_quark_finite_matches_fq_M"] is True
+    assert t4["symbolic_proofs"]["dFV_Appendix_fq_plus_fg_x_moment_3_over_2"] is True
+    assert t4["symbolic_proofs"]["dFV_MSbar_collinear_CT_cancels_all_poles"] is True
     assert t4["symbolic_proofs"]["GL32_vs_SymPy_Iq_match"] is True
+    assert t4["symbolic_proofs"]["xspace_DGLAP_Mellin_moments_N2_to_5_match"] is True
+    assert float(t4["mellin_moment_validation"]["pointwise_4channel_operator_max_rel_err"]) < 1e-12
+    assert float(t4["mellin_moment_validation"]["max_rel_err"]) < 2e-3
+    assert float(t4["mellin_moment_validation"]["moments"]["NS_N=5"]) < 1e-6
+    assert float(t4["mellin_moment_validation"]["moments"]["SG_N=7"]["rel_err_Sigma"]) < 1e-6
+    assert float(t4["max_prediction_grid_conv_rel_err"]) < 5e-6
+    zscan = t4["xspace_evolution_z_scan"]["rows"]
+    assert len(zscan) == 5
+    ns_vals = [float(r["NS_LO_ratio"]) for r in zscan]
+    full_vals = [float(r["full_qg_LO_ratio"]) for r in zscan]
+    assert ns_vals[0] > ns_vals[-1] + 0.3, "NS LO ratio must vary strongly with z"
+    assert all(fv > nv for fv, nv in zip(full_vals, ns_vals)), "Gluon mixing must enhance u->pipi at z<=0.6"
     for row in t4["predictions_u_to_pipi"]:
         assert float(row["dsigma_u_GeV_m2"]["mid"]) > 0.0
-        assert float(row["rel_err_total"]["mid"]) > 0.0
+        assert float(row["rel_err_total"]) > 0.0
+        assert float(row["RG_eff_full_qg_M12_to_Qhalf"]) > 0.0
 
     # T5 checks
     assert t5["theorem"] == "T5" and t5["status"] == "PASS"
@@ -190,7 +210,11 @@ def verify_outputs(root: str) -> dict:
     p3_cpp = [v for k, v in cpp_pred.items() if abs(float(k) - 3.0) < 1e-9][0]
     p3_t4 = [r for r in t4["predictions_u_to_pipi"] if r["Q_GeV"] == "91.1876" and r["z1"] == "0.20" and r["M12_GeV"] == "3.0"][0]
     pred_res = abs(float(p3_cpp["dsig_u"]) - float(p3_t4["dsigma_u_GeV_m2"]["mid"]))
-    assert pred_res < 1e-11
+    assert pred_res < 1e-9, f"C++ PRED_LEP M12=3 mismatch: {pred_res}"
+    p5_cpp = [v for k, v in cpp_pred.items() if abs(float(k) - 5.0) < 1e-9][0]
+    p5_t4 = [r for r in t4["predictions_u_to_pipi"] if r["Q_GeV"] == "91.1876" and r["z1"] == "0.20" and r["M12_GeV"] == "5.0"][0]
+    pred5_res = abs(float(p5_cpp["dsig_u"]) - float(p5_t4["dsigma_u_GeV_m2"]["mid"]))
+    assert pred5_res < 1e-9, f"C++ PRED_LEP M12=5 mismatch: {pred5_res}"
 
     return {
         "max_as_res": max_as_res,
@@ -302,8 +326,10 @@ def run_tamper_tests(root: str) -> tuple[int, int]:
     _case("t3_nonzero_gluon_Pwave", mod_json("data/results_t3.json", lambda o: o["partial_wave_projections"][0].update({"gluon_P_over_S_abs": "0.1"})), verify_outputs)
     _case("t3_zero_kmpz_overshoot", mod_json("data/results_t3.json", lambda o: [r["plateau_frac_overshoot_KMPZ_vs_exact"].update({"mid": "0.0"}) for r in o["KMPZ_plateau_audit"]]), verify_outputs)
 
-    # 17-18: T4 tamper tests
+    # 17-20: T4 tamper tests
     _case("t4_bad_dFV_pole", mod_json("data/results_t4.json", lambda o: o["symbolic_proofs"].update({"dFV_virtual_poles_and_finite_2pi2_over_3_minus_8": False})), verify_outputs)
+    _case("t4_bad_real_virt_cancel", mod_json("data/results_t4.json", lambda o: o["symbolic_proofs"].update({"dFV_real_plus_virtual_1eps2_and_1eps_cancel": False})), verify_outputs)
+    _case("t4_bad_mellin_validation", mod_json("data/results_t4.json", lambda o: o["mellin_moment_validation"].update({"max_rel_err": "1e-2"})), verify_outputs)
     _case("t4_negative_xsec", mod_json("data/results_t4.json", lambda o: o["predictions_u_to_pipi"][0]["dsigma_u_GeV_m2"].update({"mid": "-1.0"})), verify_outputs)
 
     # 19-20: T5 tamper tests

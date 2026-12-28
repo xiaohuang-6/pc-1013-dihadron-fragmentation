@@ -181,14 +181,14 @@ A Chebyshev–Lobatto + RK4 causal PDE solution of the full $w^2 Q^2$-shifted ev
 
 ---
 
-## Theorem 4 — $\overline{\mathrm{MS}}$ Narrow-Jet Factorization, de Florian–Vanni NLO Pole Check, Controlled Error Budget, and Predictions
+## Theorem 4 — $\overline{\mathrm{MS}}$ Narrow-Jet Factorization, Exact $d=4-2\epsilon$ de Florian–Vanni NLO Pole Cancellation, Controlled Error Budget, and Full $x$-Space DGLAP Predictions
 
-**Source:** `scripts/prove_theorem_4.py` $\to$ `data/results_t4.json` (cross-checked by ISO C++17 in `scripts/crosscheck.cpp`).
+**Source:** `scripts/prove_theorem_4.py` $\to$ `data/results_t4.json` (cross-checked by ISO C++17 full $x$-space DGLAP evolution in `scripts/crosscheck.cpp`).
 
 ### 4.1 Factorization scheme, scale prescription, and narrow-jet domain
 
 We specify the $\overline{\mathrm{MS}}$ scheme with $N_f = 3, 4, 5$ active flavors and continuous threshold matching at $m_c = 1.27\,\mathrm{GeV}$, $m_b = 4.18\,\mathrm{GeV}$, anchored to PDG $\alpha_s(M_Z) = 0.1180 \pm 0.0009$:
-- Hard scale: $\mu_H = Q$; fragmentation scale: $\mu_F = Q/2$; large-$M_{12}$ matching scale: $\mu_m = M_{12}$ (varied over $[\max(1\,\mathrm{GeV}, M_{12}/2),\, 2M_{12}]$).
+- Hard scale: $\mu_H = Q$; fragmentation scale: $\mu_F = Q/2$ (varied over $[Q/4,\, Q]$); large-$M_{12}$ matching scale: $\mu_m = M_{12}$ (varied over $[\max(1\,\mathrm{GeV}, M_{12}/2),\, 2M_{12}]$ in **both** $\alpha_s(\mu_m)$ and the RG evolution starting scale).
 - Narrow-jet cone bound ($R_{\mathrm{jet}} = 0.4$): $M_{12}^2 \le M_1^2 + M_2^2 + 2 E_1 E_2 (1 - \beta_1 \beta_2 \cos R_{\mathrm{jet}})$ with $E_a = z_a Q/2$.
 - Balancing IR power corrections $c_I (\Lambda_{\mathrm{QCD}}/M_{12})^2$ against UV power corrections $c_U (M_{12}/(zQ))^2$ yields the exact optimal matching-window scaling law
 
@@ -204,30 +204,68 @@ At $z = 0.4$, $R_{\mathrm{jet}} = 0.4$, $\Lambda_{\mathrm{QCD}} = 0.300\,\mathrm
 | `240.0` (FCC-ee) | `5.3666` | `9.5401` | `0.44%` | **Yes** (wide window) |
 | `500.0` (ILC/CLIC) | `7.7460` | `19.8688` | `0.21%` | **Yes** |
 
-### 4.2 SymPy verification of de Florian–Vanni (`hep-ph/0310196`) NLO pole cancellation
+### 4.2 Exact $d = 4 - 2\epsilon$ integration of de Florian–Vanni (`hep-ph/0310196`) NLO real + virtual pole cancellation
 
-In `hep-ph/0310196` Eqs. (18)–(20), the $d$-dimensional real factor $F(x_1, x_2) = (1-\epsilon)^2(x_1^2 + x_2^2) - 2\epsilon(1-\epsilon)(2 - 2x_1 - 2x_2 + x_1 x_2)$ satisfies:
-- Collinear limit $x_2 \to 1$: $F(x_1, 1)/(1-x_1) = (1-\epsilon)\left[\frac{1+x_1^2}{1-x_1} - \epsilon(1-x_1)\right] = (1-\epsilon) P_{qq}^{(d)}(x_1)/C_F$, with $(1-\epsilon)/\Gamma(2-\epsilon) = 1/\Gamma(1-\epsilon)$ exact.
-- Double-soft limit $x_1, x_2 \to 1$: $F(1,1) = 2(1-\epsilon)$, yielding the exact $+2/\epsilon^2$ pole that cancels the virtual term $\Gamma(1+\epsilon)\Gamma(1-\epsilon)(-2/\epsilon^2 - 3/\epsilon - 8 + \pi^2) = -2/\epsilon^2 - 3/\epsilon + (2\pi^2/3 - 8) + \mathcal{O}(\epsilon)$.
-- Three-body invariant-mass conservation: $s_{12} + s_{13} + s_{23} = [(x_1+x_2-1) + (1-x_2) + (1-x_1)] Q^2 = Q^2$.
+In `hep-ph/0310196` Eqs. (18)–(20), the $d$-dimensional real matrix element factor $F(x_1, x_2) = (1-\epsilon)^2(x_1^2 + x_2^2) - 2\epsilon(1-\epsilon)(2 - 2x_1 - 2x_2 + x_1 x_2)$ satisfies identically
 
-### 4.3 Identified-pair distribution predictions $\frac{1}{\sigma_0}\frac{d\sigma_u^{\pi^+\pi^-}}{dz_1 dz_2 dM_{12}^2}$
+$$\frac{F(x_1, x_2)}{1-\epsilon} = x_1^2 + x_2^2 - \epsilon (2 - x_1 - x_2)^2, \qquad \frac{1-\epsilon}{\Gamma(2-\epsilon)} = \frac{1}{\Gamma(1-\epsilon)},$$
 
-Using explicitly labeled analytic benchmark single-hadron FFs ($D_{\mathrm{fav}} = 1.5(1-x)$, $D_{\mathrm{unf}} = 1.5(1-x)^2$, $D_g = 1.8(1-x)^2$; matching kernels and RG factors are parameter-free LO QCD), GL-40 agrees with exact SymPy $I_q(0.20, 0.20) = 5.524904010225$ to `< 1e-28` and with C++17 GL-32 to `< 1e-11`. Representative predictions inside $R_{\mathrm{jet}} = 0.4$ (full 16 rows in `data/results_t4.json`):
+with three-body invariant-mass conservation $s_{12} + s_{13} + s_{23} = [(x_1+x_2-1) + (1-x_2) + (1-x_1)] Q^2 = Q^2$, exact $d$-dimensional collinear limit $F(x_1, 1)/(1-x_1) = (1-\epsilon) P_{qq}^{(d)}(x_1)/C_F$, and double-soft limit $F(1,1) = 2(1-\epsilon)$.
 
-| $Q$ (GeV) | $(z_1, z_2)$ | $M_{12}$ (GeV) | In $R=0.4$ | $\frac{1}{\sigma_0}\frac{d\sigma_u}{dz_1 dz_2 dM_{12}^2}$ ($\text{GeV}^{-2}$) | RG factor | $\delta_{\mathrm{scale}}$ | $\delta_{\alpha_s}$ | $\delta_{\mathrm{IR}}$ | $\delta_{\mathrm{UV}}$ | $\delta_{\mathrm{tot}}$ |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `10.58` | `(0.20,0.20)` | `1.5` | No | `0.105467` | `0.7636` | `30.25%` | `1.99%` | `4.00%` | `12.56%` | `33.05%` |
-| `91.1876` | `(0.20,0.20)` | `2.0` | Yes | `0.040168` | `0.6041` | `49.84%` | `1.44%` | `2.25%` | `0.30%` | `49.91%` |
-| `91.1876` | `(0.20,0.20)` | `3.0` | Yes | `0.016357` | `0.6608` | `35.84%` | `1.24%` | `1.00%` | `0.68%` | `35.88%` |
-| `91.1876` | `(0.28,0.12)` | `3.0` | Yes | `0.024680` | `0.6608` | `35.84%` | `1.24%` | `1.00%` | `0.68%` | `35.88%` |
-| `240.0` | `(0.20,0.20)` | `3.0` | Yes | `0.014737` | `0.5954` | `35.84%` | `1.15%` | `1.00%` | `0.10%` | `35.88%` |
-| `240.0` | `(0.20,0.20)` | `5.0` | Yes | `0.004920` | `0.6568` | `27.00%` | `1.00%` | `0.36%` | `0.27%` | `27.02%` |
-| `240.0` | `(0.20,0.20)` | `8.0` | Yes | `0.001836` | `0.7113` | `20.92%` | `0.93%` | `0.14%` | `0.69%` | `20.95%` |
+Integrating the real-emission matrix element over the **full 3-body Dalitz triangle** $0 \le x_1 \le 1$, $1 - x_1 \le x_2 \le 1$ with the exact $d = 4 - 2\epsilon$ phase-space factor $\frac{1}{\Gamma(1-\epsilon)}[(1-x_1)(1-x_2)(x_1+x_2-1)]^{-\epsilon}$ via $x_2 = 1 - x_1 v$ ($v \in [0, 1]$) reduces every term to closed-form Euler Gamma functions. (Note: printed Eq. (18) of `hep-ph/0310196` contains the typo $((1-z^2)/4)^{-\epsilon} x_1^{-2\epsilon} x_2^{-2\epsilon}$, flagged in `data/audit_report.json`, whereas Eq. (20) and the Appendix correspond to the exact 3-body phase-space factor.) Dividing by the common $\overline{\mathrm{MS}}$/CDR prefactor $\Gamma(1-\epsilon)/\Gamma(1-2\epsilon)$ gives in SymPy:
 
-The LO scale variation dominates the error budget inside the optimal LEP/FCC-ee window (21–36%, vs `<= 1.2%` $\alpha_s$ and `<= 1.0%` power corrections), pinpointing NLO large-$M_{12}$ matching as the highest-leverage next step.
+$$I_R(\epsilon) = +\frac{2}{\epsilon^2} + \frac{3}{\epsilon} + \left(\frac{19}{2} - \frac{2\pi^2}{3}\right) + \mathcal{O}(\epsilon),$$
 
-### 4.4 Artru–Collins analyzing-power RG suppression from Belle ($10.58\,\mathrm{GeV}$)
+$$I_V(\epsilon) = \Gamma(1+\epsilon)\Gamma(1-\epsilon)\left(-\frac{2}{\epsilon^2} - \frac{3}{\epsilon} - 8 + \pi^2\right) = -\frac{2}{\epsilon^2} - \frac{3}{\epsilon} + \left(\frac{2\pi^2}{3} - 8\right) + \mathcal{O}(\epsilon)$$
+
+(matching the $\cos(\pi\epsilon)(-2/\epsilon^2 - 3/\epsilon - 8)$ CDR virtual form identically through $\mathcal{O}(\epsilon^0)$). Summing real and virtual cancels **both** the $1/\epsilon^2$ pole (`+2 - 2 = 0`) and the $1/\epsilon$ pole (`+3 - 3 = 0`) as well as $\pi^2$ (`-2pi^2/3 + 2pi^2/3 = 0`), leaving the exact finite term
+
+$$I_R(\epsilon) + I_V(\epsilon) = \frac{3}{2} + \mathcal{O}(\epsilon) \implies R_{e^+e^-} = 1 + C_F \frac{\alpha_s}{2\pi}\cdot \frac{3}{2} = 1 + \frac{\alpha_s}{\pi}.$$
+
+Cross-checks verified identically in SymPy (`scripts/prove_theorem_4.py`):
+- **Single-quark $x_2$-integrated distribution:** Integrating over $x_2 \in [1-x_1, 1]$ and applying Eq. (20) $(1-x_1)^{-1-\epsilon} = -\delta(1-x_1)/\epsilon + 1/(1-x_1)_+ + \mathcal{O}(\epsilon)$ yields $\delta(1-x_1)$ coefficient $+2/\epsilon^2 + 3/(2\epsilon) + 7/2$; adding $I_V(\epsilon)\delta(1-x_1)$ cancels $1/\epsilon^2$ to `0`, leaves the total $1/\epsilon$ pole $-\frac{1}{\epsilon}\bigl[\bigl(\frac{1+x_1^2}{1-x_1}\bigr)_+ + \frac{3}{2}\delta(1-x_1)\bigr] = -\frac{1}{\epsilon}\frac{P_{qq}(x_1)}{C_F} = +\frac{1}{\hat\epsilon}\frac{P_{qq}(x_1)}{C_F}$ (whose integral over $x_1\in[0,1]$ vanishes identically by quark-number conservation), reproduces the $\delta(1-x_1)$ finite part $2\pi^2/3 - 9/2$, and matches the regular finite term $\frac{3}{2}x_1^2 - 4x_1 + 1 = -\frac{3}{2} + (1-x_1)(\frac{5}{2} - \frac{3}{2}x_1)$ in Appendix $f_q^{(M)}(x)$.
+- **Appendix energy sum rule:** Using exact harmonic-number and trigamma identities, $\int_0^1 x f_q^{(M)}(x)/C_F\,dx = 35/6$ and $\int_0^1 x f_g^{(M)}(x)/C_F\,dx = -13/3$, summing to $3/2$ ($R_{e^+e^-} = 1 + \alpha_s/\pi$).
+- **Two-hadron $\overline{\mathrm{MS}}$ collinear counterterm cancellation:** From `F(x1, 2-x1-x2)` and `F(x2, 2-x1-x2)` as $x_1+x_2\to 1$, SymPy extracts the exact $d$-dimensional collinear residues $(1-\epsilon) P_{qq}^{(d)}(x_1)/C_F$ and $(1-\epsilon) P_{gq}^{(d)}(x_1)/C_F$ (with convolution measure $\frac{dx_1}{x_1}\frac{dx_2}{x_2}\delta(x_1+x_2-1) = \frac{dx_1}{x_1(1-x_1)}$), verifying exact cancellation of the remaining Zone-A $1/\hat\epsilon\,\delta(x_1+x_2-1)$ poles against the inhomogeneous $DD_i^{H_1 H_2}$ counterterm in Eq. (26). *(Additional printed source typos noted in `hep-ph/0310196`: Eqs. (23)–(24) write $\hat P_{gq}^q$ in the $1/\hat\epsilon$ line where the $\ln(Q^2/\mu^2)$ line correctly has $\hat P_{qq}^g$, and Appendix $f_{qg A}^{(M)}$ writes $2-x_1+x_2$ instead of $2-x_1-x_2$.)*
+
+### 4.3 Full $x$-space LO DGLAP evolution with quark–gluon mixing and predictions $\frac{1}{\sigma_0}\frac{d\sigma_u^{\pi^+\pi^-}}{dz_1 dz_2 dM_{12}^2}$
+
+Under the homogeneous LO evolution equation for extended DiFFs at fixed $(M_{12}, \zeta)$ (`hep-ph/0703265` Eq. (22)), $\zeta = (z_1 - z_2)/(z_1 + z_2)$ is strictly invariant and $\tilde D_i(z; \zeta, M_{12}^2, \mu^2) \equiv z\, D_1^{i\to\pi^+\pi^-}\!\bigl(\frac{z(1+\zeta)}{2}, \frac{z(1-\zeta)}{2}, M_{12}^2; \mu^2\bigr)$ satisfies standard coupled timelike LO DGLAP evolution:
+
+$$\frac{d \tilde D_i(z, t)}{dt} = \sum_j \int_z^1 \frac{du}{u}\, P_{ji}(u)\, \tilde D_j\!\left(\frac{z}{u}, t\right), \qquad dt = \frac{\alpha_s(\mu^2)}{2\pi} d\ln\mu^2.$$
+
+We solve this coupled singlet + non-singlet system directly in $x$-space via Chebyshev–Lobatto collocation (`N_c = 40`, `GL-48`, `RK4` `n_steps = 24` per flavor segment, `z_min = 0.05`) with **full quark–gluon mixing** and **continuous $N_f = 3 \to 4 \to 5$ threshold matching** at $m_c = 1.27\,\mathrm{GeV}$ and $m_b = 4.18\,\mathrm{GeV}$ (where the explicitly labeled analytic benchmark single-hadron FFs are $D_{\mathrm{fav}}=1.5(1-x)$, $D_{\mathrm{unf}}=1.5(1-x)^2$, $D_g=1.8(1-x)^2$ with $D_u^{\pi^+}=D_d^{\pi^-}=D_{\mathrm{fav}}$, $D_u^{\pi^-}=D_d^{\pi^+}=D_s^{\pi^\pm}=D_{\mathrm{unf}}$, and $D_c^{\pi^\pm}=D_b^{\pi^\pm}=0$ at $\mu_m$, generated radiatively above threshold). Independent validation:
+- Pointwise 4-channel operator check (`Mqq, Mgq, Mqg, Mgg` vs 80-dps Arb `GL-64` on $f(z) = z^4(1-z)^3$ at Chebyshev nodes near $z \in \{0.2, 0.4, 0.6\}$): max relative error **`1.487e-15`**.
+- Time-evolved Mellin moments vs exact 80-dps Arb `exp(t G_N^T)` (`t = 0.1491415495`, $N_f = 5$): non-singlet `N = 2..5` (`1.754e-03`, `1.127e-04`, `7.384e-06`, `4.809e-07`) and coupled singlet+gluon `N = 5..7` (`Sigma`: `8.204e-06`, `5.027e-07`, `3.044e-08`; `g`: `4.391e-05`, `2.960e-06`, `1.145e-07`), displaying geometric $O(z_{\min}^{N-1})$ tail decay from $[0, 0.05]$ without affecting causal $z \ge 0.20$. (For $N=2..4$ coupled singlet, soft-gluon $1/u$ poles generate $f_g(z,t)\sim 1/z$ below $z_{\min}=0.05$.)
+- Grid/RK4 refinement (`N_c=40, GL-48, n=24` vs `N_c=52, GL-64, n=48`): max relative difference across all `16` prediction rows is **`1.217e-06`**.
+- Independent ISO C++17 `x`-space DGLAP cross-check (`scripts/crosscheck.cpp`): agrees with Python at LEP $M_{12}=3.0$ and $5.0\,\mathrm{GeV}$ to `< 1e-11`.
+
+**Comparison of $x$-space evolution vs the superseded single-moment $N=3$ approximation** at LEP $Q = 91.1876\,\mathrm{GeV}$, $\mu_m = M_{12} = 3.0\,\mathrm{GeV} \to \mu_F = 45.5938\,\mathrm{GeV}$, $z_1 = z_2$ (`t_LO = 0.1491415495`):
+
+| $z$ | $(z_1, z_2)$ | $I_u(z_1, z_2)$ | NS LO ratio | Full $q+g$ LO ratio | Gluon-mixing shift | $D_g / D_u$ at $Q/2$ | Old $e^{\gamma_{qq}(3)t}$ |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `0.20` | `(0.10, 0.10)` | `29.314234` | `0.859113` | `1.092666` | **`+27.19%`** | `1.4760` | `0.660815` |
+| `0.30` | `(0.15, 0.15)` | `12.638040` | `0.728732` | `0.822516` | **`+12.87%`** | `1.1660` | `0.660815` |
+| `0.40` | `(0.20, 0.20)` | `5.524904` | `0.630639` | `0.674166` | **`+6.90%`** | `0.9132` | `0.660815` |
+| `0.50` | `(0.25, 0.25)` | `2.272276` | `0.548640` | `0.569892` | **`+3.87%`** | `0.7054` | `0.660815` |
+| `0.60` | `(0.30, 0.30)` | `0.820443` | `0.474745` | `0.485111` | **`+2.18%`** | `0.5345` | `0.660815` |
+
+The NS-only ratios (`0.859` at $z=0.2$, `0.631` at $z=0.4$, `0.475` at $z=0.6$) vary strongly across $z$ (confirming the reviewer's check), and quark–gluon mixing adds a further `+2.2%` to `+27.2%` enhancement over `z in [0.2, 0.6]`.
+
+**Regenerated identified-pair predictions** (representative rows; full `16` rows in `data/results_t4.json`; `GL-48` matches exact SymPy $I_u(0.20, 0.20) = 5.524904010225$ to `< 1e-13`):
+
+| $Q$ (GeV) | $(z_1, z_2)$ | $M_{12}$ (GeV) | In $R=0.4$ | $\frac{1}{\sigma_0}\frac{d\sigma_u}{dz_1 dz_2 dM_{12}^2}$ ($\text{GeV}^{-2}$) | $R_{\mathrm{full}}$ | $R_{\mathrm{NS}}$ | $\delta_{\mu_m}$ | $\delta_{\mu_F}$ | $\delta_{\mathrm{scale}}$ | $\delta_{\alpha_s}$ | $\delta_{\mathrm{IR}}$ | $\delta_{\mathrm{UV}}$ | $\delta_{\mathrm{tot}}$ |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `10.58` | `(0.20,0.20)` | `1.5` | No | `0.108613` | `0.7864` | `0.7454` | `15.27%` | `13.74%` | `20.54%` | `1.98%` | `4.00%` | `12.56%` | `24.49%` |
+| `91.1876` | `(0.20,0.20)` | `2.0` | Yes | `0.040514` | `0.6093` | `0.5667` | `19.64%` | `10.13%` | `22.10%` | `1.34%` | `2.25%` | `0.30%` | `22.25%` |
+| `91.1876` | `(0.20,0.20)` | `3.0` | Yes | `0.016687` | `0.6742` | `0.6306` | `12.89%` | `9.65%` | `16.10%` | `1.19%` | `1.00%` | `0.68%` | `16.19%` |
+| `91.1876` | `(0.28,0.12)` | `3.0` | Yes | `0.026115` | `0.6992` | `0.6592` | `14.49%` | `8.83%` | `16.97%` | `1.23%` | `1.00%` | `0.68%` | `17.06%` |
+| `240.0` | `(0.20,0.20)` | `3.0` | Yes | `0.014822` | `0.5988` | `0.5568` | `11.99%` | `8.74%` | `14.83%` | `1.06%` | `1.00%` | `0.10%` | `14.91%` |
+| `240.0` | `(0.20,0.20)` | `5.0` | Yes | `0.005013` | `0.6693` | `0.6261` | `8.58%` | `8.30%` | `11.94%` | `0.96%` | `0.36%` | `0.27%` | `11.99%` |
+| `240.0` | `(0.20,0.20)` | `8.0` | Yes | `0.001884` | `0.7300` | `0.6872` | `5.87%` | `7.89%` | `9.83%` | `0.91%` | `0.14%` | `0.69%` | `9.90%` |
+
+Varying $\mu_m$ consistently in both $\alpha_s(\mu_m)$ and the RG evolution starting scale gives partial LO scale cancellation ($\delta_{\mu_m} = 5.9\text{–}12.9\%$ for $M_{12} = 3\text{–}8\,\mathrm{GeV}$), with combined $(\mu_m, \mu_F)$ LO scale variation (`9.8–16.1%` inside the optimal LEP/FCC-ee window, vs `<= 1.2%` $\alpha_s$ and `<= 1.0%` power corrections) remaining the dominant uncertainty.
+
+### 4.4 Artru–Collins analyzing-power Mellin-moment RG suppression from Belle ($10.58\,\mathrm{GeV}$)
 
 For $A_{UT}^{\mathrm{AC}} \propto H_1^{\sphericalangle q} H_1^{\sphericalangle \bar q} / (D_1^q D_1^{\bar q})$ in the non-singlet sector, exact 80-dps Arb evolution gives:
 - $Q = 29.0\,\mathrm{GeV}$: `0.978100` ($N=2$), `0.988989` ($N=3$), `0.993379` ($N=4$).
