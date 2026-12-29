@@ -8,7 +8,7 @@ Checks:
      manifest SHA-256, verifies all data/*.json schemas/invariants, compiles &
      cross-checks ISO C++17 crosscheck.cpp (-Wall -Wextra -Werror) against T2..T5,
      and verifies zero hardcoded 'verified'/'confirmed' booleans in audit_literature.py.
-  4. Runs 26 adversarial tamper tests (modify/delete/inject across results_t1..t5,
+  4. Runs 27 adversarial tamper tests (modify/delete/inject across results_t1..t5,
      crosscheck_out, audit_report, manifest.json, and -O/PYTHONOPTIMIZE refusal).
 """
 import hashlib
@@ -91,6 +91,7 @@ def verify_outputs(root: str) -> dict:
     # T1 checks
     assert t1["theorem"] == "T1" and t1["status"] == "PASS"
     assert t1["symbolic_proofs"]["LO_RG_closure_all_4_channels_exact"] is True
+    assert t1["symbolic_proofs"]["convention_1_over_4z_reweighted_LO_RG_closure_exact"] is True
     assert t1["symbolic_proofs"]["plus_dist_endpoint_cancellation_exact"] is True
     assert t1["symbolic_proofs"]["J2_parton_to_z_zeta_kT_Mh_phiR"] == "Mh*z**3*(1 - zeta**2)/8"
     assert len(t1["phase_space_table"]) >= 20
@@ -311,9 +312,10 @@ def run_tamper_tests(root: str) -> tuple[int, int]:
     _case("manifest_wrong_count", mod_json("manifest.json", lambda o: o.update({"file_count": 999})), verify_manifest)
     _case("manifest_wrong_problem", mod_json("manifest.json", lambda o: o.update({"problem": "PC-9999"})), verify_manifest)
 
-    # 8-11: T1 tamper tests
+    # 8-12: T1 tamper tests
     _case("t1_bad_status", mod_json("data/results_t1.json", lambda o: o.update({"status": "FAIL"})), verify_outputs)
     _case("t1_rg_closure_false", mod_json("data/results_t1.json", lambda o: o["symbolic_proofs"].update({"LO_RG_closure_all_4_channels_exact": False})), verify_outputs)
+    _case("t1_4z_reweighted_closure_false", mod_json("data/results_t1.json", lambda o: o["symbolic_proofs"].update({"convention_1_over_4z_reweighted_LO_RG_closure_exact": False})), verify_outputs)
     _case("t1_drop_Mh_jacobian", mod_json("data/results_t1.json", lambda o: o["symbolic_proofs"].update({"J2_parton_to_z_zeta_kT_Mh_phiR": "z**3*(1 - zeta**2)/8"})), verify_outputs)
     _case("t1_negative_RTmax", mod_json("data/results_t1.json", lambda o: o["phase_space_table"][0]["RT_max_GeV"].update({"mid": "-0.1"})), verify_outputs)
 

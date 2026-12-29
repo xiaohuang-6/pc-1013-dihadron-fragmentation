@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Theorem 1: DiFF operator normalizations, exact frame Jacobians, kinematic
-threshold domain, number/momentum/n-hadron sum rules, exact LO RG closure of
-the conditional momentum sum rule, BBJR 1/(4z) failure, and C/I symmetries.
+"""Theorem 1: DiFF operator normalization conventions, exact frame Jacobians,
+kinematic threshold domain, number/momentum/n-hadron sum rules, exact LO RG
+closure of the conditional momentum sum rule, exact LO RG equivalence between
+the legacy 1/(4z) and PCMS 1/(64 pi^3 z1 z2) conventions, and C/I symmetries.
 """
 import json
 import os
@@ -85,14 +86,19 @@ def main() -> None:
     J_z1z2_to_zzeta = sp.simplify(sp.Abs(sp.Matrix([z1, z2]).jacobian([z, zeta]).det()))
     assert sp.simplify(J_z1z2_to_zzeta - z / 2) == 0
 
-    # Check BBJR 1/(4z) failure under frame transformation & DGLAP scaling:
-    pref_bbjr = 1 / (4 * z)
-    ratio_bbjr_to_nd = sp.simplify(pref_bbjr / pref_z1z2)
-    assert sp.simplify(ratio_bbjr_to_nd - 16 * sp.pi**3 * z1 * z2 / z) == 0
-    # Under z1 = u w1, z2 = u w2 (with dz1 dz2 = u^2 dw1 dw2), scaling factor of ratio:
+    # Compare legacy 1/(4z) convention (hep-ph/9907475, arXiv:2412.12282, arXiv:2602.09211)
+    # against PCMS number-density convention 1/(64 pi^3 z1 z2) (arXiv:2305.11995, arXiv:2502.15817):
+    pref_legacy = 1 / (4 * z)
+    ratio_legacy_to_nd = sp.simplify(pref_legacy / pref_z1z2)
+    assert sp.simplify(ratio_legacy_to_nd - 16 * sp.pi**3 * z1 * z2 / z) == 0
+    assert sp.simplify(ratio_legacy_to_nd - 4 * sp.pi**3 * z * (1 - zeta**2)) == 0
+    # Under z1 = u w1, z2 = u w2 (which leaves zeta strictly invariant), c(z, zeta) scales linearly with u,
+    # so multiplying the du/u^2 evolution equation by c(z, zeta) yields the ordinary single-hadron LO
+    # DGLAP measure du/u (the exact z * D1 equation solved in Theorem 4) with identical splitting kernels:
     u_s, w1, w2 = sp.symbols("u_s w1 w2", positive=True)
-    ratio_scaled = sp.simplify(ratio_bbjr_to_nd.subs({z1: u_s * w1, z2: u_s * w2, z: u_s * (w1 + w2)}))
-    assert sp.simplify(ratio_scaled / ratio_bbjr_to_nd.subs({z1: w1, z2: w2, z: w1 + w2}) - u_s) == 0
+    ratio_scaled = sp.simplify(ratio_legacy_to_nd.subs({z1: u_s * w1, z2: u_s * w2, z: u_s * (w1 + w2)}))
+    assert sp.simplify(ratio_scaled / ratio_legacy_to_nd.subs({z1: w1, z2: w2, z: w1 + w2}) - u_s) == 0
+    assert sp.simplify((1 / u_s**2) * u_s - 1 / u_s) == 0
 
     # ------------------------------------------------------------------
     # 2. Exact kinematic boundary zeta_pm(Mh; M1, M2) and Kallen lambda
@@ -233,12 +239,31 @@ def main() -> None:
     endpoint_diff = sp.simplify(hom_part + inhom_part - rhs_part)
     assert endpoint_diff == 0, f"Plus-distribution endpoint mismatch: {endpoint_diff}"
 
-    # Verify explicitly that BBJR 1/(4z) scaling (1/u instead of 1/u^2) FAILS the conditional momentum sum rule:
-    # Homogeneous term gets (u/1) instead of (u^2/u^2), giving an uncancelled factor (v/1 - 1) != 0!
-    bbjr_fail = sp.simplify(((v * (v - z2_s)) * P_qq_reg + (1 - v) * hat_g_from_q.subs(u_var, 1 - v)) - (1 - z2_s) * P_qq_reg)
-    assert bbjr_fail != 0
-    # Simplified: (v - 1) * (v - z2_s) * P_qq_reg
-    assert sp.simplify(bbjr_fail - (v - 1) * (v - z2_s) * P_qq_reg) == 0
+    # Verify exact LO RG closure of the reweighted conditional momentum sum rule in the 1/(4z) convention:
+    # Writing D_legacy(z1, z2) = c(z, zeta) * D_ND(z1, z2) with c(z, zeta) = 16 pi^3 z1 z2 / z = 4 pi^3 z (1 - zeta^2),
+    # transforming ALL THREE terms (homogeneous, inhomogeneous, and sum-rule weight 1/c) cancels c identically
+    # and preserves exact LO RG closure across all 4 channels:
+    #   hom: c(z, zeta)/u^2 * D_ND(z1/u, z2/u) = [c(z/u, zeta)/u] * D_ND(z1/u, z2/u) = (1/u) * D_legacy(z1/u, z2/u).
+    c_sym = 16 * sp.pi**3 * z1_s * z2_s / (z1_s + z2_s)
+    c_scaled = sp.simplify(c_sym.subs({z1_s: z1_s / u_s, z2_s: z2_s / u_s}))
+    assert sp.simplify((c_sym / u_s**2) / c_scaled - 1 / u_s) == 0
+    for name, P_reg, Phat_expr in [
+        ("qq", P_qq_reg, hat_g_from_q),
+        ("gq", P_gq_reg, hat_q_from_q),
+        ("qg", P_qg_reg, hat_q_from_g),
+        ("gg", P_gg_reg, hat_g_from_g),
+    ]:
+        reweighted_diff = sp.simplify(
+            ((1 / c_sym) * (c_sym * (v - z2_s) * P_reg + c_sym * (1 - v) * Phat_expr.subs(u_var, 1 - v)))
+            - (1 - z2_s) * P_reg
+        )
+        assert reweighted_diff == 0, f"Reweighted 1/(4z) RG closure mismatch in {name}: {reweighted_diff}"
+    # Diagnostic explaining the retracted rev-0/rev-1 residual: changing only the homogeneous measure
+    # 1/u^2 -> 1/u WITHOUT reweighting the inhomogeneous term or sum-rule RHS by 1/c produces a mismatch:
+    mismatched_rescaling_residual = sp.simplify(
+        ((v * (v - z2_s)) * P_qq_reg + (1 - v) * hat_g_from_q.subs(u_var, 1 - v)) - (1 - z2_s) * P_qq_reg
+    )
+    assert sp.simplify(mismatched_rescaling_residual - (v - 1) * (v - z2_s) * P_qq_reg) == 0
 
     # ------------------------------------------------------------------
     # 5. Exact C, P, and isospin symmetry relations for pi+ pi-
@@ -333,8 +358,19 @@ def main() -> None:
             "double_moment_identity_exact": True,
             "LO_RG_closure_all_4_channels_exact": True,
             "plus_dist_endpoint_cancellation_exact": True,
-            "BBJR_1_over_4z_ratio_to_ND": str(ratio_bbjr_to_nd),
-            "BBJR_1_over_4z_RG_closure_residual": str(sp.factor(bbjr_fail)),
+            "convention_1_over_4z_ratio_to_ND": str(ratio_legacy_to_nd),
+            "convention_1_over_4z_hom_LO_measure": "du/u (ordinary single-hadron LO DGLAP at fixed zeta, matching z*D1 in Theorem 4)",
+            "convention_1_over_4z_reweighted_LO_RG_closure_exact": True,
+            "retracted_mismatched_rescaling_residual_note": (
+                f"Retracted rev-0/rev-1 claim that 1/(4z) fails LO RG closure: the residual "
+                f"{sp.factor(mismatched_rescaling_residual)} arose only from rescaling the homogeneous "
+                "term (1/u^2 -> 1/u) without reweighting the inhomogeneous term or sum rule by 1/(4*pi^3*z*(1-zeta^2))."
+            ),
+            "normalization_convention_debate_refs": [
+                "arXiv:2412.12282v1",
+                "arXiv:2502.15817v2",
+                "arXiv:2602.09211v1",
+            ],
             "symmetry_relations": sym_rules,
         },
         "phase_space_table": ps_table,

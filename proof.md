@@ -14,7 +14,7 @@ What **can** be proved and computed with controlled errors in continuum QCD (and
 
 **Source:** `scripts/prove_theorem_1.py` $\to$ `data/results_t1.json` (`SymPy 1.14.0`, 80-dps `python-flint 0.9.0` Arb intervals).
 
-### 1.1 Parton-to-dihadron frame Jacobians and prefactor uniqueness
+### 1.1 Parton-to-dihadron frame Jacobians and normalization conventions
 
 In light-cone coordinates $V^\pm = (V^0 \pm V^3)/\sqrt{2}$, transform from parton-frame variables $(z_1, z_2, \vec{P}_{1\perp}, \vec{P}_{2\perp})$ to dihadron-frame variables $(z, \zeta, \vec{k}_T, \vec{R}_T)$ via
 
@@ -55,7 +55,7 @@ reducing to $|\zeta| \le \sqrt{1 - 4M_\pi^2/M_{12}^2}$ for equal masses $M_1 = M
 | $K^+ K^-$ | `1.00` | `0.98735400` | `-0.15853100` | `+0.15853100` | `0.07926550` |
 | $p\bar p$ | `2.00` | `1.87654418` | `-0.34589809` | `+0.34589809` | `0.34589809` |
 
-### 1.3 Sum rules, exact LO RG closure, and failure of the legacy $1/(4z)$ prefactor
+### 1.3 Sum rules, exact LO RG closure, and equivalence of the $1/(4z)$ and $1/(64\pi^3 z_1 z_2)$ conventions
 
 1. **Factorial number sum rules.** Verified symbolically for $n = 1, 2, 3, 4$ on Poisson($\lambda$) multiplicities: $\int d\mathcal{PS}_n\, D_1^{\{h_i\}_n/i} = \langle \prod_{k=0}^{n-1}(\mathcal{N}-k)\rangle$.
 2. **Conditional momentum sum rule & continuous 3-body realization.** For the symmetric Dirichlet($\alpha, \alpha, \alpha$) 3-body distribution ($\mathcal{N}=3$), SymPy proves identically for all symbolic $\alpha > 0$ (and by explicit integration at $\alpha=2$) that $\int D_1 = 6$, $\int d_1 = 3$, $\int z_2 d_1 = 1$, and $\int_0^{1-z_2} dz_1\, z_1 D_1(z_1, z_2) = (1-z_2) d_1(z_2)$.
@@ -64,7 +64,7 @@ reducing to $|\zeta| \le \sqrt{1 - 4M_\pi^2/M_{12}^2}$ for equal masses $M_1 = M
 $$(v - z_2) P_{ji}(v) + (1 - v) \sum_k \hat{P}_{kj}^i(1 - v) = (1 - z_2) P_{ji}(v) \iff \sum_k \hat{P}_{kj}^i(1 - v) = P_{ji}(v).$$
 
 SymPy verifies this identity exactly across all four LO channels ($q\to q+g$, $q\to g+q$, $g\to q+\bar q$, $g\to g+g$) and verifies exact cancellation of the regulated $(1-v)^{-1}$ plus-distribution endpoint term as $\epsilon \to 0$.
-4. **Failure of legacy BBJR $1/(4z)$.** The ratio of the legacy prefactor $1/(4z)$ (`hep-ph/9907475`) to $1/(64\pi^3 z_1 z_2)$ is $16\pi^3 z_1 z_2 / z = 4\pi^3 z(1-\zeta^2)$, which scales linearly with $u$ under $z_{1,2} = u w_{1,2}$. Thus its homogeneous evolution replaces $du/u^2$ with $du/u$, leaving a nonzero RG-closure residual $-C_F(v - z_2)(v^2 + 1) \ne 0$.
+4. **Normalization conventions and LO RG equivalence (`1/(4z)` vs `1/(64\pi^3 z_1 z_2)`).** The legacy single-hadron-style prefactor $1/(4z)$ (`hep-ph/9907475`, `arXiv:2412.12282`, `arXiv:2602.09211`) defines a function related to the PCMS $(z_1, z_2, \vec P_{1\perp}, \vec P_{2\perp})$ number-density DiFF (`arXiv:2305.11995`, `arXiv:2502.15817`) by $D_1^{\mathrm{legacy}}(z_1, z_2) = c(z, \zeta)\, D_1^{\mathrm{ND}}(z_1, z_2)$ with $c(z, \zeta) = 16\pi^3 z_1 z_2 / z = 4\pi^3 z(1 - \zeta^2)$. Because $\zeta$ is strictly invariant under $(z_1, z_2) \to (z_1/u, z_2/u)$ and $c(z, \zeta) \propto z$ at fixed $\zeta$, multiplying the homogeneous $du/u^2$ LO evolution equation by $c(z, \zeta)$ yields **identically** the ordinary single-hadron LO DGLAP equation with measure $du/u$ and the same standard splitting kernels $P_{ji}(u)$ (the exact $z\cdot D_1$ equation solved in Theorem 4). When the inhomogeneous term and the conditional momentum sum rule are consistently reweighted by $1/c(z, \zeta)$, LO RG closure holds identically (`0` residual) across all four splitting channels in SymPy. *(Correction to earlier revisions: the nonzero residual $-C_F(v - z_2)(v^2 + 1)$ reported previously arose solely from changing $1/u^2 \to 1/u$ in the homogeneous term without reweighting the inhomogeneous term or sum-rule right-hand side by $1/c$, and we withdraw the claim that $1/(4z)$ fails LO RG closure or that $1/(64\pi^3 z_1 z_2)$ is uniquely required.)* Whether to adopt $1/(4z)$ (preserving a state-independent hard part and $du/u$ evolution) or $1/(64\pi^3 z_1 z_2)$ (preserving the $(z_1, z_2, \vec P_{1\perp}, \vec P_{2\perp})$ number-density operator and unweighted sum rules) is an active **convention** debate in the published literature; see `arXiv:2412.12282v1` (Rogers–Radici–Courtoy–Rainaldi, 2024), `arXiv:2502.15817v2` (Pitonyak–Cocuzza–Metz–Prokudin–Sato, Comment, shorter version accepted in PRD, 2025), and `arXiv:2602.09211v1` (Rogers–Radici–Courtoy–Rainaldi, Reply, to appear in PRD, 2026).
 5. **Exact $C$, $P$, and isospin symmetries for $\pi^+\pi^-$.**
    - Integrated unpolarized: $D_1^{\pi^+\pi^-/u}(z, M_{12}) = D_1^{\pi^+\pi^-/d}(z, M_{12}) = D_1^{\pi^+\pi^-/\bar u}(z, M_{12}) = D_1^{\pi^+\pi^-/\bar d}(z, M_{12})$.
    - Gluon $\zeta$-parity: $D_1^{\pi^+\pi^-/g}(z, \zeta, M_{12}) = +D_1^{\pi^+\pi^-/g}(z, -\zeta, M_{12})$ (even; all odd-$\ell$ partial waves vanish identically).
@@ -314,7 +314,7 @@ As the initial string breaks ($tg = 0 \to 2.0$), $\langle\mathcal{N}(\mathcal{N}
 
 **Source:** `scripts/audit_literature.py` $\to$ `data/audit_report.json` (zero hardcoded `verified`/`confirmed` booleans; all flags computed dynamically).
 
-Split strictly into **`9` `checked_by_calculation` entries** (`4` dynamically flagged, zero hardcoded `verified`/`confirmed` booleans) and **`17` `manual_reading_only` entries** (including card sources `hep-ph/9411384v2`, `2209.14872v2`, `2610.28207v1`, and the 35.8 MB NSAC 2023 LRP PDF):
+Split strictly into **`9` `checked_by_calculation` entries** (`4` dynamically flagged, zero hardcoded `verified`/`confirmed` booleans; `2610.25607v1` flagged as a convention difference) and **`20` `manual_reading_only` entries** (including card sources `hep-ph/9411384v2`, `2209.14872v2`, `2610.28207v1`, the 35.8 MB NSAC 2023 LRP PDF, and the `1/(4z)` vs `1/(64\pi^3 z_1 z_2)` convention debate `2412.12282v1`, `2502.15817v2`, `2602.09211v1`):
 
 | Source | Location | Recomputed | Printed / Ref | Flagged? |
 | :--- | :--- | :--- | :--- | :---: |
@@ -326,4 +326,4 @@ Split strictly into **`9` `checked_by_calculation` entries** (`4` dynamically fl
 | `arXiv:2507.15820v1` (Jul 2025) | Eq. (16) | `4.00000000000` ($3C_F$) | `4.0` ($3C_F$) | OK |
 | `arXiv:hep-ph/0703265` (PLB 650, 81) | Eqs. (24)–(28), p. 6 | $N_{1\mathrm{h}} = 3$ at $(n,m)=(2,2)$ | `3` (note $A(n+m)$ index shift) | OK |
 | `arXiv:2406.01891v2` (Dec 2024) | Eqs. (2)–(3) | `0.055615` rel. diff. vs $m_S/g$ ($L=12/g$ OBC) | $m_S/g = 0.5641895835$ | OK (FV shift) |
-| `arXiv:2610.25607v1` (Card Source 3) | DiFF Eqs. (20)–(23) | Legacy/ND ratio `62.01255336` ($2\pi^3$) at $z_1=z_2=0.25$ | `1.0` (author notes factor must be modified; `eq-DiFF-evo` consistent w/ `eq-DGLAP`) | **FLAGGED** (acknowledged) |
+| `arXiv:2610.25607v1` (Card Source 3) | DiFF Eqs. (20)–(23) | $1/(4z)$ vs PCMS ND ratio `62.01255336` ($2\pi^3$) at $z_1=z_2=0.25$ | `1.0` (author notes factor depends on sum-rule convention; `eq-DiFF-evo` consistent w/ `eq-DGLAP`) | **CONVENTION** (see `2412.12282`, `2502.15817`, `2602.09211`) |

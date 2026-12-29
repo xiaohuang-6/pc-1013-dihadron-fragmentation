@@ -200,7 +200,7 @@ def main() -> None:
         "recomputed_value": ratio_xing.mid().str(10, radius=False),
         "printed_reference": "1.0 (paper explicitly notes factor must be modified for number sum rule)",
         "discrepancy_flagged": bool(abs(ratio_xing - arb(1)) > arb("1e-6")),
-        "assessment": "FLAGGED (acknowledged by author): Eq. (21) displays legacy z/4 prefactor (different from number-density factor by 2 pi^3 = 62.01 at z1=z2=0.25); Eq. (23) evolution absorbs alpha_s/(2pi) consistently into P(y, alpha_s) matching Eq. (eq-DGLAP).",
+        "assessment": "CONVENTION DIFFERENCE (acknowledged by author; see arXiv:2412.12282, 2502.15817, 2602.09211): Eq. (21) displays the 1/(4z) single-hadron-style prefactor (4 pi^3 z (1 - zeta^2) = 2 pi^3 = 62.01 at z1=z2=0.25 relative to the PCMS (z1,z2,P1p,P2p) number-density convention), which obeys ordinary du/u DGLAP evolution at fixed zeta; Eq. (23) evolution absorbs alpha_s/(2pi) consistently into P(y, alpha_s) matching Eq. (eq-DGLAP).",
     })
 
     # Strictly separate manual_reading_only entries (all remaining inspected sources)
@@ -221,7 +221,10 @@ def main() -> None:
         {"source": "arXiv:2308.14857v2 (Cocuzza et al., JAMDiFF PRD, Feb 2024)", "scope": "Detailed companion global analysis of dihadron observables in e+e-, SIDIS, and pp."},
         {"source": "arXiv:2506.11463v1 (Ju, Shu, Yang, Zhang, Zhu, Jun 2025)", "scope": "Higher-order QCD corrections to dihadron angular correlations in e+e- collisions."},
         {"source": "arXiv:2507.11495v3 (Lee & Stewart, Nov 2025)", "scope": "Nonperturbative proof of collinear EEC factorization via transverse-momentum-sensitive DiFFs and refactorization contact terms."},
+        {"source": "arXiv:2412.12282v1 (Rogers, Radici, Courtoy, Rainaldi, Dec 2024)", "scope": "Argues for retaining the universal single-hadron 1/(4z) prefactor in multihadron FFs with state-independent hard parts and standard du/u DGLAP evolution; critiques the conjectured multiplicity sum rule."},
+        {"source": "arXiv:2502.15817v2 (Pitonyak, Cocuzza, Metz, Prokudin, Sato, Aug 2025; shorter version accepted in PRD)", "scope": "Comment on arXiv:2412.12282; proves equivalence of the two factorization formulas via the Jacobian 4 pi^3 xi (1-zeta^2) = 16 pi^3 xi1 xi2 / xi, advocates the (xi1,xi2,P1p,P2p) number-density convention, and notes standard splitting functions govern both forms (du/u vs du/u^2 measures, Eqs. (15a)-(15b))."},
         {"source": "arXiv:2512.18062v2 (Ikeda, Kang, Kharzeev, Qian, May 2026)", "scope": "Quantum simulation of real-time current correlators and DIS-inspired observables in the Schwinger model."},
+        {"source": "arXiv:2602.09211v1 (Rogers, Radici, Courtoy, Rainaldi, Feb 2026; to appear in PRD)", "scope": "Reply to arXiv:2502.15817v2; defends the state-independent 1/(4xi) convention and argues that absorbing n-dependent factors of xi into the hard convolution spoils state independence."},
     ]
 
     flagged_count = sum(1 for e in checked if e["discrepancy_flagged"])
